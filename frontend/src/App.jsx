@@ -84,8 +84,9 @@ function App() {
         if (!userAnswer) return;
 
         if (normalize(userAnswer) !== normalize(q.correct_answer)) {
-          const tag = q.grammar_tag || "unknown";
-          grammarCount[tag] = (grammarCount[tag] || 0) + 1;
+          const tag = q.grammar_tag;
+          if (!tag) return;
+          grammarCount[grammarLabel(tag)] = (grammarCount[grammarLabel(tag)] || 0) + 1;
         }
       });
     });
@@ -339,7 +340,7 @@ function App() {
                   </div>
                 )}
 
-                {getGrammarMistakes().map(([tag, c]) => (
+                {/*{getGrammarMistakes().map(([tag, c]) => (
                   <p
                     key={tag}
                     style={{ cursor: "pointer", textDecoration: "underline" }}
@@ -347,7 +348,7 @@ function App() {
                   >
                     {tag}：{c}回
                   </p>
-                ))}
+                ))}*/}
               </div>
             )}
 
