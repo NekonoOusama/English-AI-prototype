@@ -254,6 +254,35 @@ function App() {
             {history.length > 0 && (
               <div style={styles.card}>
                 <h2>📊 よく間違える文法</h2>
+                {getGrammarMistakes().length > 0 && (
+                  <div style={styles.card}>
+                    <h2>📊 文法ミス分布（トップ5）</h2>
+
+                    {getGrammarMistakes().slice(0, 5).map(([tag, count]) => {
+                      const max = getGrammarMistakes()[0][1]; // 最大値
+                      const width = Math.round((count / max) * 100);
+
+                      return (
+                        <div key={tag} style={{ marginBottom: 10 }}>
+                          <div style={{ display: "flex", justifyContent: "space-between" }}>
+                            <span>{tag}</span>
+                            <span>{count}回</span>
+                          </div>
+
+                          <div style={styles.barBackground}>
+                            <div
+                              style={{
+                                ...styles.barFill,
+                                width: `${width}%`,
+                              }}
+                            />
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+
                 {getGrammarMistakes().map(([tag, c]) => (
                   <p
                     key={tag}
@@ -414,6 +443,17 @@ const styles = {
     cursor: "pointer",
     display: "flex",
     justifyContent: "space-between",
+  },
+  barBackground: {
+    width: "100%",
+    height: 10,
+    background: "#eee",
+    borderRadius: 5,
+    overflow: "hidden",
+  },
+  barFill: {
+    height: "100%",
+    background: "#4caf50",
   },
 };
 
