@@ -11,6 +11,19 @@ function App() {
   const [reviewTag, setReviewTag] = useState(null);
   const [reviewQuestions, setReviewQuestions] = useState([]);
 
+  const grammarLabel = (tag) => {
+    const map = {
+      be_verb: "be動詞(Be Verb)", 
+      present_simple: "現在形(Simple Present)", 
+      past_simple: "過去形(Past Tense)", 
+      present_perfect: "現在完了(Present Perfect Tense)", 
+      future: "未来形(Future Tense)", 
+      preposition: "前置詞(Preposition)",
+    };
+    return map[tag] || tag;
+  };
+
+
 
   // 履歴
   const [history, setHistory] = useState([]);
@@ -184,7 +197,8 @@ function App() {
         const a = r.answers[i];
         if (!a) return;
         if (normalize(a) !== normalize(q.correct_answer)) {
-          const tag = q.grammar_tag || "unknown";
+          const tag = q.grammar_tag;
+          if (!tag) return;
           stats[tag] = (stats[tag] || 0) + 1;
         }
       });
@@ -263,9 +277,13 @@ function App() {
                       const width = Math.round((count / max) * 100);
 
                       return (
-                        <div key={tag} style={{ marginBottom: 10 }}>
+                        <div 
+                        key={tag}
+                        style={{ marginBottom: 10, cursor: "pointer" }}
+                        onClick={() => startGrammarReview(tag)}
+                        >
                           <div style={{ display: "flex", justifyContent: "space-between" }}>
-                            <span>{tag}</span>
+                            <span>{grammarLabel(tag)}</span>
                             <span>{count}回</span>
                           </div>
 
