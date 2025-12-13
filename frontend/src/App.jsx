@@ -23,6 +23,32 @@ function App() {
     return map[tag] || tag;
   };
 
+  //復習用関数
+  const generateReviewTest = async (tag, wrongQuestions) => {
+    setLoading(true);
+    setFinished(false);
+    setScore(null);
+
+    const res = await fetch("http://127.0.0.1:8000/api/generate_review", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        difficulty,
+       grammar_tag: tag,
+        base_examples: wrongQuestions.map(q => q.text),
+      }),
+    });
+
+    const data = await res.json();
+
+    setReviewTag(null);
+    setReviewQuestions([]);
+
+    setQuestions(data.questions);
+    setAnswers({});
+    setLoading(false);
+  };
+
 
 
   // 履歴
@@ -94,6 +120,10 @@ function App() {
     });
 
     const data = await res.json();
+
+    setReviewTag(null);
+    setReviewQuestions([]);
+
     setQuestions(data.questions);
     setAnswers({});
     setLoading(false);
@@ -217,7 +247,7 @@ function App() {
           ← 戻る
         </button>
 
-        <h2>📘 文法別復習：{reviewTag}</h2>
+        <h2>📘 文法別復習：{grammarLabel(reviewTag)}</h2>
 
         {reviewQuestions.length === 0 ? (
           <p>この文法のミスはありません 🎉</p>
@@ -230,6 +260,14 @@ function App() {
             </div>
           ))
         )}
+        <button
+          onClick={() => generateReviewTest(reviewTag, reviewQuestions)}
+          disabled={reviewQuestions.length === 0}
+          style={styles.generateBtn}
+        >
+          この文法で新しい問題を解く
+        </button>
+
       </>
     ) : (
       <div style={{ padding: 20 }}>
