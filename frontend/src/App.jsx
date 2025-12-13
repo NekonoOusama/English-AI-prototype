@@ -28,6 +28,46 @@ function App() {
     if (saved) setHistory(JSON.parse(saved));
   }, []);
 
+  //総合成績
+  const getSummary = () => {
+    const totalTests = history.length;
+
+    let totalQuestions = 0;
+    let totalCorrect = 0;
+    const grammarCount = {};
+
+    history.forEach((h) => {
+      totalQuestions += h.total;
+      totalCorrect += h.score;
+
+      h.questions.forEach((q, idx) => {
+        const userAnswer = h.answers[idx];
+        if (!userAnswer) return;
+
+        if (normalize(userAnswer) !== normalize(q.correct_answer)) {
+          const tag = q.grammar_tag || "unknown";
+          grammarCount[tag] = (grammarCount[tag] || 0) + 1;
+        }
+      });
+    });
+
+    const accuracy = totalQuestions
+      ? Math.round((totalCorrect / totalQuestions) * 100)
+      : 0;
+
+    const mostMistakenGrammar =
+      Object.entries(grammarCount).sort((a, b) => b[1] - a[1])[0]?.[0] ?? "なし";
+
+    return {
+      totalTests,
+      totalQuestions,
+      totalCorrect,
+      accuracy,
+      mostMistakenGrammar,
+    };
+  };
+
+
   // テスト生成
   const generateTest = async () => {
     setLoading(true);
@@ -182,6 +222,20 @@ function App() {
         {!showAllHistory ? (
           <>
             {/* ===== ホーム ===== */}
+
+          {history.length > 0 && (() => {
+            const summary = getSummary();
+            return (
+              <div style={styles.card}>
+                <h2>📈 学習サマリー</h2>
+                <p>🧪 テスト回数：{summary.totalTests}</p>
+                <p>✅ 正答数：{summary.totalCorrect} / {summary.totalQuestions}</p>
+                <p>🎯 正答率：{summary.accuracy}%</p>
+                <p>🧠 よく間違える文法：{summary.mostMistakenGrammar}</p>
+              </div>
+            );
+          })()}
+
 
             <select
               value={difficulty}
